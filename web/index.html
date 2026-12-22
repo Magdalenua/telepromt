@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#85ced1">
+  <meta name="description" content="Teleprompter gratis: escribe tu guion en la PC y léelo en tu teléfono o tablet mirando a la cámara. Pruébalo en el navegador, sin cuentas.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Teleprompter gratis para tu teléfono y tu PC">
+  <meta property="og:description" content="Escribe tu guion en la PC y léelo en tu teléfono o tablet mirando a la cámara.">
+  <title>Teleprompter gratis para tu teléfono y tu PC</title>
+  <link rel="icon" href="demo/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="landing.css">
+  <script type="module" src="landing.js"></script>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<div class="set">
+  <header class="top wrap">
+    <a class="brand" href="./"><span class="rec" aria-hidden="true"></span>Teleprompter</a>
+    <nav aria-label="Principal">
+      <a href="#como">Cómo funciona</a>
+      <a class="only-wide" href="#funciones">Funciones</a>
+    </nav>
+  </header>
+
+  <main id="contenido">
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <h1>Lee tu guion mirando a la cámara</h1>
+        <p class="lead">Un teleprompter gratis para grabar tus videos. Escribes en la PC y el texto avanza en tu teléfono o tablet, junto a la cámara.</p>
+        <div class="actions">
+          <a class="btn btn-main btn-big" href="demo/">Probar ahora</a>
+        </div>
+        <p class="small">Gratis, en tu navegador y sin crear una cuenta.</p>
+      </div>
+
+      <div class="rig">
+        <svg class="tripod" viewBox="0 0 400 260" aria-hidden="true"><path d="M200 0V120M200 60 70 260M200 60 330 260" fill="none" stroke="#06303a" stroke-width="14" stroke-linecap="round"/><path d="M135 160H265" stroke="#06303a" stroke-width="7"/></svg>
+        <div class="camera" aria-hidden="true"><div class="lens"></div><span class="rec"></span></div>
+        <div class="phone">
+          <div class="screen" id="screen">
+            <div class="guide" aria-hidden="true"></div>
+            <div class="roll" id="roll">
+              <p>¡Hola! Esto es un <mark>teleprompter</mark>. <i>[sonríe]</i></p>
+              <p>El texto sube solo mientras tú hablas.</p>
+              <p>La franja roja marca la línea que toca leer.</p>
+              <p>Ponla cerca de la cámara y <mark>parecerá que no lees</mark>.</p>
+              <p><i>[pausa]</i></p>
+              <p>Lo amarillo se dice con más fuerza.</p>
+              <p>Lo que va entre corchetes es una nota para ti.</p>
+              <p>¿Vas a grabar? <mark>Pruébalo con tu guion</mark>.</p>
+            </div>
+          </div>
+          <div class="deck" role="group" aria-label="Controles de la muestra">
+            <button type="button" id="slower" aria-label="Más lento">−</button>
+            <button type="button" id="play" class="play">Pausar</button>
+            <button type="button" id="faster" aria-label="Más rápido">+</button>
+            <button type="button" id="mirror" aria-pressed="false">Espejo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="how" id="como">
+      <div class="wrap">
+        <h2>Escribe en la PC. Aparece en el teléfono.</h2>
+        <p class="lead">Mira cómo funciona. Después, escribe tú en la computadora.</p>
+        <div class="show-bar" id="show-bar">
+          <p id="caption">Escribe y mira el teléfono</p>
+          <button class="btn btn-line" type="button" id="show-toggle">Ver animación</button>
+        </div>
+        <div class="desk" id="desk">
+          <div class="laptop">
+            <label for="try">Tu guion</label>
+            <div class="editor">
+              <textarea id="try" rows="7" maxlength="400" spellcheck="false">Hoy te cuento cómo grabé
+este video en *una sola toma*.
+
+[mira a la cámara]
+
+Y sin aprenderme nada de memoria.</textarea>
+              <div class="typed" aria-hidden="true"><span id="typed"></span><span class="caret"></span></div>
+              <div class="qr" aria-hidden="true"><svg id="qr" viewBox="0 0 21 21" shape-rendering="crispEdges"></svg></div>
+            </div>
+          </div>
+          <div class="link" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="phone phone-small">
+            <div class="camera cam-mini" aria-hidden="true"><div class="lens"></div><span class="rec"></span></div>
+            <div class="screen" aria-label="Lo que se ve en el teléfono" role="img">
+              <div class="guide"></div>
+              <div id="mirror-text"></div>
+              <div class="scan"><div class="finder"><div class="beam"></div></div></div>
+              <div class="linked"><svg viewBox="0 0 48 48"><path d="M10 25l10 10 18-21" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>Conectado</div>
+            </div>
+          </div>
+        </div>
+        <ol class="steps" id="steps">
+          <li><h3><button type="button" data-step="1">Escribe en tu PC</button></h3><p>Funciona en Windows, Mac y Linux. Tus guiones se guardan ahí.</p></li>
+          <li><h3><button type="button" data-step="2">Escanea el código QR</button></h3><p>El teléfono o la tablet se conecta por tu Wi-Fi y muestra lo mismo. No hay que instalarle nada.</p></li>
+          <li><h3><button type="button" data-step="3">Pulsa Leer y graba</button></h3><p>Pausa o cambia la velocidad desde la PC, desde otro teléfono o con un control selfie.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="features" id="funciones">
+      <div class="wrap features-grid">
+        <div>
+          <h2>Pensado para que no se note que lees</h2>
+          <dl>
+            <div><dt>Columna angosta</dt><dd>Tus ojos casi no se mueven de lado a lado.</dd></div>
+            <div><dt>Avance por voz</dt><dd>El texto te sigue mientras hablas y espera si improvisas. Usa Chrome e internet; en el teléfono hay que activar un ajuste.</dd></div>
+            <div><dt>Modo espejo</dt><dd>Para leer a través del cristal de un teleprompter de estudio.</dd></div>
+            <div><dt>Pausas y notas</dt><dd>Escribe [pausa] y el texto se detiene. Escribe [sonríe] y solo lo ves tú.</dd></div>
+            <div><dt>Pantallas sincronizadas</dt><dd>Lo que haces en un dispositivo se ve en los demás.</dd></div>
+            <div><dt>Tus archivos de siempre</dt><dd>Importa guiones de Word, texto o subtítulos.</dd></div>
+          </dl>
+        </div>
+        <img src="ajustes.jpg" width="375" height="812" loading="lazy" alt="Pantalla de ajustes: vista previa del texto y preajustes para móvil, cristal y monitor">
+      </div>
+    </section>
+
+    <section class="get">
+      <div class="wrap">
+        <h2>Pruébalo con tu propio guion</h2>
+        <p class="lead">Pega tu texto, pulsa Leer y mira cómo avanza.</p>
+        <a class="btn btn-main btn-big" href="demo/">Probar ahora</a>
+        <p class="small">Es gratis para uso personal y para creadores, aunque ganes dinero con tus videos. No se puede vender ni usar dentro de una empresa sin permiso. <a data-repo="#licencia" hidden>Leer la licencia</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <p>Hecho para quien graba solo, en casa y con lo que tiene.</p>
+      <div data-support hidden><a class="btn btn-coffee" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><img src="demo/coffee.png" alt="" width="28" height="28">Invítame un café</a></div>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

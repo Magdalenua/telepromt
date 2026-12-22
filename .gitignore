@@ -1,0 +1,21 @@
+# Guiones: son privados y se crean en cada PC
+guion.json
+guiones.json
+guiones.json.*
+
+# PIN y clave de las sesiones
+acceso.json*
+
+# Demo generada
+_site/
+
+# Python
+__pycache__/
+*.pyc
+
+# Configuración local
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a2229">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Teleprompter gratis para el navegador: escribe tu guion y léelo mirando a la cámara, en el teléfono, la tablet o la PC.">
+  <title>Teleprompter</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<div class="app" id="app">
+  <!-- ============ NAVEGACIÓN ============ -->
+  <nav class="nav" aria-label="Secciones">
+    <div class="brand"><span class="brand-dot" aria-hidden="true"></span>Teleprompter</div>
+    <button class="tab" data-view="library" aria-controls="view-library">
+      <svg class="i" aria-hidden="true"><use href="icons.svg#library"></use></svg><span>Guiones</span>
+    </button>
+    <button class="tab" data-view="editor" aria-controls="view-editor">
+      <svg class="i" aria-hidden="true"><use href="icons.svg#edit"></use></svg><span>Editor</span>
+    </button>
+    <button class="tab" data-view="settings" aria-controls="view-settings">
+      <svg class="i" aria-hidden="true"><use href="icons.svg#sliders"></use></svg><span>Ajustes</span>
+    </button>
+    <button class="tab" data-view="control" aria-controls="view-control">
+      <svg class="i" aria-hidden="true"><use href="icons.svg#remote"></use></svg><span>Control</span>
+    </button>
+  </nav>
+
+  <div class="main" id="main" tabindex="-1">
+    <!-- ============ BARRA SUPERIOR ============ -->
+    <header class="topbar">
+      <h1 id="view-title">Guiones</h1>
+      <div class="topbar-end">
+        <button class="status" id="status" type="button" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span><span id="status-text">Conectando…</span>
+        </button>
+        <button class="icon-btn" id="btn-connect" type="button" data-app aria-label="Abrir en el celular (código QR)" title="Abrir en el celular">
+          <svg class="i" aria-hidden="true"><use href="icons.svg#qr"></use></svg>
+        </button>
+        <button class="icon-btn" id="btn-theme" type="button" aria-label="Tema: automático">
+          <svg class="i" aria-hidden="true"><use href="icons.svg#monitor"></use></svg>
+        </button>
+        <button class="icon-btn" id="btn-help" type="button" aria-label="Ayuda y atajos" title="Ayuda (?)">
+          <svg class="i" aria-hidden="true"><use href="icons.svg#help"></use></svg>
+        </button>
+      </div>
+    </header>
+    <div class="demo-bar" data-demo hidden>
+      <span><b>Demo.</b> Tus guiones se quedan en este navegador. <a href="../">Volver a la portada</a></span>
+      <button class="btn btn-sm" type="button" data-get>Llévatelo a tu PC</button>
+    </div>
+
+    <!-- ============ GUIONES ============ -->
+    <section class="view" id="view-library" data-title="Guiones" hidden>
+      <div class="toolbar">
+        <label class="search">
+          <svg class="i" aria-hidden="true"><use href="icons.svg#search"></use></svg>
+          <input type="search" id="lib-search" placeholder="Buscar por nombre o texto" aria-label="Buscar guiones">
+        </label>
+        <button class="btn btn-primary" id="btn-new" type="button">
+          <svg class="i" aria-hidden="true"><use href="icons.svg#file-plus"></use></svg>Nuevo
+        </button>
+        <label class="btn" title="Abrir un archivo .txt, .md, .docx, .srt o .vtt">
+          <svg class="i" aria-hidden="true"><use href="icons.svg#upload"></use></svg>Importar
+          <input type="file" id="file" accept=".txt,.md,.text,.srt,.vtt,.docx,text/plain" class="sr-only">
+        </label>
+      </div>
+      <ul class="lib-list" id="lib-list" aria-label="Lista de guiones"></ul>
+      <div class="empty" id="lib-empty" hidden>
+        <svg class="i i-xl" aria-hidden="true"><use href="icons.svg#file"></use></svg>
+        <h2>Aún no tienes guiones</h2>
+        <p>Crea uno nuevo o importa un archivo. <span data-app>Se guardan en la PC y aparecen en todos tus dispositivos.</span><span data-demo hidden>Se guardan solo en este navegador.</span></p>
+      </div>
+      <p class="empty small" id="lib-noresults" hidden>Ningún guion coincide con la búsqueda.</p>
+    </section>
+
+    <!-- ============ EDITOR ============ -->
+    <section class="view" id="view-editor" data-title="Editor" hidden>
+      <div class="editor-head">
+        <input id="script-name" class="name-input" type="text" maxlength="120" placeholder="Nombre del guion" aria-label="Nombre del guion">
+      </div>
+      <textarea id="script" spellcheck="true" aria-label="Texto del guion"
+        placeholder="Escribe o pega tu guion aquí.&#10;&#10;Consejos:&#10;• [corchetes] = nota de dirección, p. ej. [sonríe]. [pausa] detiene el texto un momento.&#10;• *asteriscos* = palabra que quieres enfatizar.&#10;• Frases cortas, una idea por línea: se leen como si hablaras."></textarea>
+      <div class="editor-meta">
+        <span id="stats" aria-live="polite">0 palabras</span>
+        <span class="editor-actions">
+          <button class="btn btn-sm btn-ghost" id="btn-split" type="button" title="Corta las oraciones largas en frases cortas, una por línea">
+            <svg class="i" aria-hidden="true"><use href="icons.svg#split"></use></svg>Una idea por línea
+          </button>
+          <button class="btn btn-sm btn-ghost" id="btn-clear" type="button">
+            <svg class="i" aria-hidden="true"><use href="icons.svg#trash"></use></svg>Vaciar texto
+          </button>
+        </span>
+      </div>
+    </section>
+
+    <!-- ============ AJUSTES ============ -->
+    <section class="view" id="view-settings" data-title="Ajustes" hidden>
+      <div class="settings-layout">
+        <aside class="preview-card" aria-label="Vista previa">
+          <div class="preview-head">
+            <strong>Vista previa</strong>
+            <span id="preview-dims" class="muted"></span>
+          </div>
+          <div class="preview-box">
+            <div class="preview-frame" id="preview-frame">
+              <div class="preview-stage" id="preview-stage">
+                <div class="preview-mirror" id="preview-mirror"><div id="preview-text" class="prompt-text"></div></div>
+                <div class="guide" id="preview-guide"></div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="settings-col">
+          <div class="presets" role="group" aria-labelledby="presets-label">
+            <span id="presets-label" class="presets-label">
+              <svg class="i" aria-hidden="true"><use href="icons.svg#sparkles"></use></svg>Preajustes
+            </span>
+            <div class="presets-list" id="presets"></div>
+          </div>
+
+          <details class="group" open>
+            <summary>Pantalla</summary>
+            <div class="row">
+              <span class="row-label" id="lbl-orientation">Orientación</span>
+              <div class="seg" data-setting="orientation" role="radiogroup" aria-labelledby="lbl-orientation">
+                <button type="button" role="radio" data-value="auto">Auto</button>
+                <button type="button" role="radio" data-value="portrait">Vertical</button>
+                <button type="button" role="radio" data-value="landscape">Horizontal</button>
+              </div>
+            </div>
+            <label class="row"><span class="row-label">Espejo horizontal <small>Para cristal o beam splitter</small></span><input type="checkbox" class="switch" data-setting="mirrorX"></label>
+            <label class="row"><span class="row-label">Espejo vertical</span><input type="checkbox" class="switch" data-setting="mirrorY"></label>
+            <p id="secure-note" class="note" hidden>
+              Conexión por http: el navegador no permite bloquear el apagado de pantalla de forma oficial; se usa un método alternativo.
+              Si aun así se apaga, sube el tiempo de pantalla en Ajustes de Android, o en Chrome abre
+              <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code>, agrega <code id="origin-hint"></code> y activa la opción.
+            </p>
+            <button class="btn btn-sm btn-ghost reset" type="button" data-reset="screen">
+              <svg class="i" aria-hidden="true"><use href="icons.svg#reset"></use></svg>Restaurar pantalla
+            </button>
+          </details>
+
+          <details class="group" open>
+            <summary>Texto</summary>
+            <label class="row"><span class="row-label">Tamaño de letra</span><input type="range" data-setting="fontSize" min="16" max="180" step="2"><output data-for="fontSize"></output></label>
+            <label class="row"><span class="row-label">Interlineado</span><input type="range" data-setting="lineHeight" min="1" max="2.4" step="0.05"><output data-for="lineHeight"></output></label>
+            <label class="row"><span class="row-label">Márgenes laterales</span><input type="range" data-setting="margin" min="0" max="30" step="1"><output data-for="margin"></output></label>
+            <label class="row"><span class="row-label">Ancho de la columna <small>Letras por línea. Entre 25 y 35, los ojos casi no se mueven</small></span><input type="range" data-setting="columnWidth" min="0" max="60" step="2"><output data-for="columnWidth"></output></label>
+            <div class="row">
+              <span class="row-label" id="lbl-align">Alineación</span>
+              <div class="seg seg-icons" data-setting="align" role="radiogroup" aria-labelledby="lbl-align">
+                <button type="button" role="radio" data-value="left" aria-label="Izquierda" title="Izquierda">
+                  <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 2h16M2 6h10M2 10h16M2 14h10"/></svg>
+                </button>
+                <button type="button" role="radio" data-value="center" aria-label="Centrado" title="Centrado">
+                  <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 2h16M5 6h10M2 10h16M5 14h10"/></svg>
+                </button>
+                <button type="button" role="radio" data-value="right" aria-label="Derecha" title="Derecha">
+                  <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 2h16M8 6h10M2 10h16M8 14h10"/></svg>
+                </button>
+                <button type="button" role="radio" data-value="justify" aria-label="Justificado" title="Justificado">
+                  <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 2h16M2 6h16M2 10h16M2 14h16"/></svg>
+                </button>
+              </div>
+            </div>
+            <label class="row"><span class="row-label">Tipografía</span>
+              <select data-setting="fontFamily">
+                <option value="system-ui, Roboto, 'Segoe UI', sans-serif">Sans (sistema)</option>
+                <option value="Verdana, 'DejaVu Sans', sans-serif">Verdana (muy legible)</option>
+                <option value="Georgia, 'Noto Serif', serif">Serif</option>
+                <option value="ui-monospace, 'Roboto Mono', Consolas, monospace">Monoespaciada</option>
+              </select>
+            </label>
+            <label class="row"><span class="row-label">Negrita</span><input type="checkbox" class="switch" data-setting="bold"></label>
+            <label class="row"><span class="row-label">Color del texto</span><input type="color" data-setting="textColor"></label>
+            <label class="row"><span class="row-label">Color de fondo</span><input type="color" data-setting="bgColor"></label>
+            <label class="row"><span class="row-label">Color del énfasis <small>Texto entre *asteriscos*</small></span><input type="color" data-setting="emColor"></label>
+            <p class="note warn" id="contrast-warn" hidden>El texto y el fondo tienen poco contraste: puede costar leerlo.</p>
+            <button class="btn btn-sm btn-ghost reset" type="button" data-reset="text">
+              <svg class="i" aria-hidden="true"><use href="icons.svg#reset"></use></svg>Restaurar texto
+            </button>
+          </details>
+
+          <details class="group" open>
+            <summary>Lectura</summary>
+            <div class="row">
+              <span class="row-label" id="lbl-scroll">Avance <small>«Tu voz»: el texto avanza mientras hablas y espera si paras</small></span>
+              <div class="seg" data-setting="scrollMode" role="radiogroup" aria-labelledby="lbl-scroll">
+                <button type="button" role="radio" data-value="auto">Automático</button>
+                <button type="button" role="radio" data-value="voice">Tu voz</button>
+              </div>
+            </div>
+            <p id="voice-note" class="note warn" hidden></p>
+            <label class="row" id="speed-row"><span class="row-label">Velocidad <small id="speed-wpm"></small></span><input type="range" data-setting="speed" min="0.5" max="20" step="0.5"><output data-for="speed"></output></label>
+            <label class="row"><span class="row-label">Cuenta regresiva al empezar</span><input type="checkbox" class="switch" data-setting="countdownOn"></label>
+            <label class="row" id="countdown-row"><span class="row-label">Duración</span><input type="range" data-setting="countdown" min="1" max="30" step="1"><output data-for="countdown"></output></label>
+            <label class="row"><span class="row-label">Guía de lectura</span><input type="checkbox" class="switch" data-setting="guide"></label>
+            <label class="row" id="guidepos-row"><span class="row-label">Posición de la guía <small>Ponla lo más cerca posible de la cámara</small></span><input type="range" data-setting="guidePos" min="5" max="80" step="1"><output data-for="guidePos"></output></label>
+            <label class="row"><span class="row-label">Enfocar la línea de lectura <small>Atenúa el resto para que la vista no se escape</small></span><input type="range" data-setting="focus" min="0" max="90" step="5"><output data-for="focus"></output></label>
+            <label class="row" id="cuepause-row"><span class="row-label">Detenerse en [pausa] <small>También [respira], [silencio] o [pausa 3]</small></span><input type="range" data-setting="cuePause" min="0" max="5" step="0.5"><output data-for="cuePause"></output></label>
+            <label class="row" id="parapause-row"><span class="row-label">Respiro entre párrafos</span><input type="range" data-setting="paraPause" min="0" max="3" step="0.25"><output data-for="paraPause"></output></label>
+            <label class="row"><span class="row-label">Solo puntos clave <small>Muestra lo marcado con *asteriscos* o el inicio de cada párrafo, para hablar con tus palabras</small></span><input type="checkbox" class="switch" data-setting="keyPoints"></label>
+            <label class="row"><span class="row-label">Modo discreto <small>Oculta la barra de progreso y los avisos mientras el texto avanza</small></span><input type="checkbox" class="switch" data-setting="quiet"></label>
+            <label class="row"><span class="row-label">Nombres bajo los botones <small>En la barra de lectura</small></span><input type="checkbox" class="switch" data-setting="hudLabels"></label>
+            <button class="btn btn-sm btn-ghost reset" type="button" data-reset="scroll">
+              <svg class="i" aria-hidden="true"><use href="icons.svg#reset"></use></svg>Restaurar lectura
+            </button>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTROL ============ -->
+    <section class="view" id="view-control" data-title="Control" hidden>
+      <div class="cards">
+        <article class="card" id="card-connect" data-app>
+          <h2><svg class="i" aria-hidden="true"><use href="icons.svg#qr"></use></svg>Abrir el teleprompter en tu celular</h2>
+          <p class="muted">Escanea el código con la cámara del celular (conectado al mismo Wi-Fi que esta PC). Tus guiones aparecen solos en la pestaña Guiones.</p>
+          <div class="qr" id="qr-app" aria-hidden="true"></div>
+          <div class="url-row">
+            <a id="app-link" target="_blank" rel="noopener"></a>
+            <button class="btn btn-sm" id="btn-copy-app" type="button">
+              <svg class="i" aria-hidden="true"><use href="icons.svg#copy"></use></svg>Copiar
+            </button>
+          </div>
+          <div class="pin-row" id="pin-row" hidden>
+            <span>PIN <strong id="pin" class="pin"></strong></span>
+            <button class="btn btn-sm" id="btn-pin" type="button" hidden>
+              <svg class="i" aria-hidden="true"><use href="icons.svg#reset"></use></svg>Cambiar PIN
+            </button>
+          </div>
+          <p class="muted small">El código QR ya lo incluye. Si escribes la dirección a mano, se pide una sola vez en cada dispositivo.</p>
+        </article>
+
+        <article class="card" data-app>
+          <h2><svg class="i" aria-hidden="true"><use href="icons.svg#remote"></use></svg>Otro teléfono como control remoto</h2>
+          <p class="muted">Escanea el código con un teléfono conectado al mismo Wi-Fi. Desde ahí podrás reproducir, pausar y cambiar velocidad y letra.</p>
+          <div class="qr" id="qr" aria-hidden="true"></div>
+          <div class="url-row">
+            <a id="remote-url" target="_blank" rel="noopener"></a>
+            <button class="btn btn-sm" id="btn-copy-remote" type="button">
+              <svg class="i" aria-hidden="true"><use href="icons.svg#copy"></use></svg>Copiar
+            </button>
+          </div>
+        </article>
+
+        <article class="card" data-app>
+          <h2><svg class="i" aria-hidden="true"><use href="icons.svg#monitor"></use></svg>Pantallas sincronizadas</h2>
+          <p class="muted">Al abrir un guion, pulsar «Leer», pausar o moverte por el texto en un dispositivo, los demás hacen lo mismo. Manda el último dispositivo que tocaste.</p>
+          <label class="row"><span class="row-label">Seguir a los otros dispositivos <small>Apágalo para que este no cambie solo</small></span><input type="checkbox" class="switch" data-setting="follow"></label>
+        </article>
+
+        <article class="card">
+          <h2><svg class="i" aria-hidden="true"><use href="icons.svg#keyboard"></use></svg>Botones, teclado y control selfie</h2>
+          <p class="muted">
+            Empareja el control Bluetooth con este teléfono y presiona un botón para ver qué tecla envía.
+            Luego usa «+ Asignar» para decidir qué hace cada uno.
+          </p>
+          <details class="tip">
+            <summary>¿Mi control selfie no funciona?</summary>
+            <p>La mayoría envían <kbd>Enter</kbd> (botón «Android») o <kbd>Subir volumen</kbd> (botón «iOS»).
+              Chrome para Android normalmente no entrega las teclas de volumen a las páginas web, así que usa el botón que envía Enter.
+              Un presentador de diapositivas (Re Pág / Av Pág) o un teclado mini funcionan siempre.</p>
+          </details>
+          <div class="keytest" aria-live="polite">Última tecla: <strong id="last-key">presiona un botón…</strong></div>
+          <div id="keymap" class="keymap"></div>
+          <button class="btn btn-sm btn-ghost" id="btn-keys-reset" type="button">
+            <svg class="i" aria-hidden="true"><use href="icons.svg#reset"></use></svg>Restaurar botones
+          </button>
+        </article>
+
+        <article class="card">
+          <h2><svg class="i" aria-hidden="true"><use href="icons.svg#hand"></use></svg>Gestos durante la lectura</h2>
+          <ul class="gestures">
+            <li><b>Tocar</b> reproducir o pausar (en pausa aparece la barra de controles)</li>
+            <li><b>Arrastrar</b> mover el texto hacia adelante o atrás</li>
+            <li><b>Pellizcar</b> cambiar el tamaño de letra</li>
+            <li><b>Botón atrás</b> de Android: volver al editor</li>
+          </ul>
+        </article>
+
+        <article class="card card-first" data-demo hidden>
+          <h2><svg class="i" aria-hidden="true"><use href="icons.svg#remote"></use></svg>Conecta tu teléfono o tablet</h2>
+          <p class="muted">En la versión para tu PC, escaneas un código QR y:</p>
+          <ul class="gestures">
+            <li>escribes en la PC y lees en el teléfono, sin enviar nada;</li>
+            <li>usas otro teléfono como control remoto;</li>
+            <li>varias pantallas avanzan a la vez.</li>
+          </ul>
+          <button class="btn btn-primary" type="button" data-get>Llévatelo a tu PC</button>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ BOTÓN PRINCIPAL ============ -->
+  <div class="start-bar" id="start-bar">
+    <button class="btn btn-ghost btn-resume" id="btn-resume" type="button" hidden></button>
+    <button class="btn btn-primary btn-start" id="btn-start" type="button" aria-keyshortcuts="Control+Enter">
+      <svg class="i" aria-hidden="true"><use href="icons.svg#play"></use></svg><span id="start-label">Leer</span>
+    </button>
+  </div>
+
+  <!-- Está dentro de .app: al empezar a leer se oculta con el resto de la interfaz. -->
+  <div class="coffee-float" data-support hidden><a class="btn-coffee" aria-label="Invítame un café" title="Invítame un café" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><img src="coffee.png" alt="" width="26" height="26"><span>Invítame un café</span></a></div>
+
+  <div class="toast" id="app-toast" role="status" aria-live="polite" hidden>
+    <span id="app-toast-msg"></span>
+    <button class="toast-action" id="app-toast-action" type="button" hidden></button>
+  </div>
+</div>
+
+<!-- ============ TELEPROMPTER ============ -->
+<section id="prompter" aria-label="Lectura" hidden>
+  <div id="rotator">
+    <div id="viewport">
+      <div id="mirror"><div id="scroller"><div id="text" class="prompt-text"></div></div></div>
+      <div id="guide" class="guide"></div>
+      <div id="overlays">
+        <div id="countdown" hidden></div>
+        <div id="toast" hidden></div>
+        <div id="mic" title="Escuchando" hidden></div>
+      </div>
+    </div>
+    <div id="progress"><div id="progress-bar"></div></div>
+    <div id="hud">
+      <div class="hud-info">
+        <span id="hud-title"></span>
+        <span id="hud-time"></span>
+      </div>
+      <div class="hud-row hud-main">
+        <button type="button" data-action="back" aria-label="Retroceder una línea"><svg class="i" aria-hidden="true"><use href="icons.svg#up"></use></svg><span class="lbl">Atrás</span></button>
+        <button type="button" data-action="toggle" id="hud-play" class="play" aria-label="Reproducir o pausar"><svg class="i" aria-hidden="true"><use href="icons.svg#play"></use></svg><span class="lbl">Leer</span></button>
+        <button type="button" data-action="forward" aria-label="Avanzar una línea"><svg class="i" aria-hidden="true"><use href="icons.svg#down"></use></svg><span class="lbl">Adelante</span></button>
+      </div>
+      <div class="hud-row hud-steps">
+        <div class="stepper">
+          <button type="button" data-action="speedDown" aria-label="Menos velocidad"><svg class="i" aria-hidden="true"><use href="icons.svg#minus"></use></svg></button>
+          <span class="stepper-val"><small>Velocidad</small><b id="hud-speed"></b><small id="hud-wpm"></small></span>
+          <button type="button" data-action="speedUp" aria-label="Más velocidad"><svg class="i" aria-hidden="true"><use href="icons.svg#plus"></use></svg></button>
+        </div>
+        <div class="stepper">
+          <button type="button" data-action="fontDown" aria-label="Letra más pequeña"><svg class="i" aria-hidden="true"><use href="icons.svg#text-down"></use></svg></button>
+          <span class="stepper-val"><small>Letra</small><b id="hud-font"></b><small>px</small></span>
+          <button type="button" data-action="fontUp" aria-label="Letra más grande"><svg class="i" aria-hidden="true"><use href="icons.svg#text-up"></use></svg></button>
+        </div>
+      </div>
+      <div class="hud-row hud-more">
+        <button type="button" data-action="exit" aria-label="Salir"><svg class="i" aria-hidden="true"><use href="icons.svg#x"></use></svg><span class="lbl">Salir</span></button>
+        <button type="button" data-action="restart" aria-label="Volver al inicio"><svg class="i" aria-hidden="true"><use href="icons.svg#restart"></use></svg><span class="lbl">Inicio</span></button>
+        <button type="button" data-action="mirrorX" aria-pressed="false" aria-label="Espejo horizontal"><svg class="i" aria-hidden="true"><use href="icons.svg#mirror-x"></use></svg><span class="lbl">Espejo ↔</span></button>
+        <button type="button" data-action="mirrorY" aria-pressed="false" aria-label="Espejo vertical"><svg class="i" aria-hidden="true"><use href="icons.svg#mirror-y"></use></svg><span class="lbl">Espejo ↕</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DIÁLOGOS ============ -->
+<dialog id="learn-dialog" aria-labelledby="learn-title">
+  <h2 id="learn-title">Asignar botón</h2>
+  <p>Presiona el botón del control o la tecla para<br><strong id="learn-action"></strong></p>
+  <p class="muted small">Esc para cancelar</p>
+  <div class="dialog-actions"><button class="btn" id="learn-cancel" type="button">Cancelar</button></div>
+</dialog>
+
+<dialog id="item-dialog" aria-labelledby="item-title">
+  <h2 id="item-title"></h2>
+  <div class="sheet">
+    <button class="sheet-btn" type="button" data-item="rename"><svg class="i" aria-hidden="true"><use href="icons.svg#rename"></use></svg>Renombrar</button>
+    <button class="sheet-btn" type="button" data-item="duplicate"><svg class="i" aria-hidden="true"><use href="icons.svg#copy"></use></svg>Duplicar</button>
+    <button class="sheet-btn danger" type="button" data-item="delete"><svg class="i" aria-hidden="true"><use href="icons.svg#trash"></use></svg>Eliminar</button>
+  </div>
+  <div class="dialog-actions"><button class="btn" type="button" data-close>Cancelar</button></div>
+</dialog>
+
+<dialog id="rename-dialog" aria-labelledby="rename-title">
+  <form method="dialog" id="rename-form">
+    <h2 id="rename-title">Renombrar guion</h2>
+    <input type="text" id="rename-input" class="name-input" maxlength="120" required aria-label="Nuevo nombre">
+    <div class="dialog-actions">
+      <button class="btn" type="button" data-close>Cancelar</button>
+      <button class="btn btn-primary" value="ok">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="conflict-dialog" aria-labelledby="conflict-title">
+  <h2 id="conflict-title">Este guion cambió en otro dispositivo</h2>
+  <p>Mientras lo editabas aquí, se guardó otra versión desde otro dispositivo. ¿Qué quieres hacer?</p>
+  <div class="sheet">
+    <button class="sheet-btn" type="button" data-choice="both"><svg class="i" aria-hidden="true"><use href="icons.svg#copy"></use></svg><span><b>Conservar ambas</b><small>Tu versión se guarda como una copia</small></span></button>
+    <button class="sheet-btn" type="button" data-choice="server"><svg class="i" aria-hidden="true"><use href="icons.svg#cloud"></use></svg><span><b>Usar la otra versión</b><small>Se descartan tus cambios</small></span></button>
+    <button class="sheet-btn" type="button" data-choice="mine"><svg class="i" aria-hidden="true"><use href="icons.svg#edit"></use></svg><span><b>Conservar solo la mía</b><small>Reemplaza la del otro dispositivo</small></span></button>
+  </div>
+</dialog>
+
+<dialog id="help-dialog" class="wide" aria-labelledby="help-title">
+  <h2 id="help-title">Ayuda rápida</h2>
+  <div class="help-grid">
+    <section>
+      <h3>Cómo se usa</h3>
+      <ol>
+        <li>En <b>Guiones</b>, crea o importa un guion (.txt, .md, .docx, .srt).</li>
+        <li>En <b>Ajustes</b>, elige letra, colores y espejo mirando la vista previa.</li>
+        <li>Pulsa <b>Leer</b>. Toca la pantalla para pausar.</li>
+      </ol>
+      <h3>Notas, pausas y énfasis</h3>
+      <p>Escribe entre corchetes, como <code>[sonríe]</code>: aparecen tenues y en cursiva. <code>[pausa]</code>, <code>[respira]</code> o <code>[pausa 3]</code> además detienen el texto. Entre asteriscos, <code>*así*</code>, se resalta lo que quieres enfatizar.</p>
+      <h3>Que no se note que lees</h3>
+      <ul>
+        <li>Usa el preajuste <b>Mirada a cámara</b>: columna angosta, guía pegada a la cámara y el resto del texto atenuado.</li>
+        <li>Aléjate un poco de la pantalla: los ojos se mueven menos.</li>
+        <li>Con <b>Avance → Tu voz</b>, el texto te sigue a ti y no al revés.</li>
+        <li>Prueba <b>Solo puntos clave</b> para hablar con tus palabras.</li>
+      </ul>
+      <h3>Tus guiones</h3>
+      <p data-demo hidden>En la demo se guardan solo en este navegador: si borras sus datos, se pierden.</p>
+      <p data-app>Se guardan solos en la PC y aparecen en todos los dispositivos conectados. Si se corta el Wi-Fi, se guardan en el teléfono y se suben al reconectar.</p>
+      <div class="support" data-support hidden><span>¿Te sirvió? Es gratis; si quieres, puedes apoyarlo.</span><a class="btn-coffee" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><img src="coffee.png" alt="" width="26" height="26">Invítame un café</a></div>
+    </section>
+    <section>
+      <h3>Atajos de teclado</h3>
+      <table class="shortcuts" id="help-keys"></table>
+    </section>
+  </div>
+  <div class="dialog-actions">
+    <button class="btn btn-ghost" type="button" id="help-tour">Ver introducción</button>
+    <button class="btn btn-primary" type="button" data-close>Entendido</button>
+  </div>
+</dialog>
+
+<dialog id="get-dialog" class="wide" aria-labelledby="get-title">
+  <h2 id="get-title">Llévate el teleprompter a tu PC</h2>
+  <p>Escribes en la PC y lees en el teléfono o la tablet, por tu Wi-Fi. Sin cuentas y sin instalar nada en el teléfono.</p>
+  <ol>
+    <li>Instala <a href="https://www.python.org/downloads/" target="_blank" rel="noopener noreferrer">Python 3</a> si no lo tienes. En Windows, marca <b>Add python.exe to PATH</b>.</li>
+    <li>Descarga el ZIP y descomprímelo.</li>
+    <li>En Windows, doble clic en <code>iniciar.bat</code>. En Mac o Linux, ejecuta <code>sh iniciar.sh</code>.</li>
+    <li>Escanea con el teléfono el código QR de la sección <b>Control</b>.</li>
+  </ol>
+  <p class="muted small">Gratis para uso no comercial y para creadores de contenido, aunque ganen dinero con sus videos. No se puede vender ni usar dentro de una empresa sin permiso.
+    <a id="get-license" target="_blank" rel="noopener noreferrer">Ver la licencia</a>.</p>
+  <div class="support" data-support hidden><a class="btn-coffee" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><img src="coffee.png" alt="" width="26" height="26">Invítame un café</a></div>
+  <div class="dialog-actions">
+    <button class="btn btn-ghost" type="button" data-close>Seguir probando</button>
+    <a class="btn" id="get-repo" target="_blank" rel="noopener noreferrer">Ver en GitHub</a>
+    <a class="btn btn-primary" id="get-zip" rel="noopener noreferrer">Descargar ZIP</a>
+  </div>
+</dialog>
+
+<dialog id="tour-dialog" aria-labelledby="tour-title">
+  <div class="tour-step" data-step="0">
+    <svg class="i i-xl" aria-hidden="true"><use href="icons.svg#library"></use></svg>
+    <h2 id="tour-title"><span data-app>Tus guiones, en todos tus dispositivos</span><span data-demo hidden>Prueba el teleprompter</span></h2>
+    <p data-demo hidden>Esta es una demo: escribe o importa un guion y léelo aquí mismo. Nada sale de tu navegador, salvo tu voz si activas el avance por voz, que Chrome reconoce con Google.</p>
+    <p data-app>Escribe en la PC y lee en el teléfono: cada cambio se guarda solo y se comparte por tu Wi-Fi.</p>
+  </div>
+  <div class="tour-step" data-step="1" hidden>
+    <svg class="i i-xl" aria-hidden="true"><use href="icons.svg#sliders"></use></svg>
+    <h2>Ajusta y mira el resultado</h2>
+    <p>En Ajustes verás una vista previa en vivo. Usa un preajuste, como «Cristal / beam splitter», para empezar rápido.</p>
+  </div>
+  <div class="tour-step" data-step="2" hidden>
+    <svg class="i i-xl" aria-hidden="true"><use href="icons.svg#play"></use></svg>
+    <h2>Lee sin tocar nada</h2>
+    <p>Toca para pausar, arrastra para moverte y pellizca para cambiar la letra. <span data-app>También puedes usar otro teléfono o un control selfie.</span><span data-demo hidden>También puedes usar un control selfie.</span></p>
+  </div>
+  <div class="tour-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="dialog-actions">
+    <button class="btn btn-ghost" type="button" id="tour-skip">Omitir</button>
+    <button class="btn btn-primary" type="button" id="tour-next">Siguiente</button>
+  </div>
+</dialog>
+
+<script src="vendor/qrcode.min.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
